@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Colors</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --bg: #f6f5f2;
+    --ink: #1c1c1e;
+    --muted: #6b6b70;
+    --line: #dddad3;
+    --card: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+  }
+
+  .sub {
+    margin: 0 0 18px;
+    color: var(--muted);
+  }
+
+  #drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 180px;
+    padding: 20px;
+    border: 2px dashed #b9b5ab;
+    border-radius: 14px;
+    background: var(--card);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  #drop.over {
+    border-color: var(--ink);
+    background: #efede8;
+  }
+
+  #drop.has-image {
+    min-height: 0;
+    padding: 12px;
+    cursor: crosshair;
+    /* checkerboard so transparency is visible */
+    background-color: #fff;
+    background-image:
+      linear-gradient(45deg, #e8e6e1 25%, transparent 25%, transparent 75%, #e8e6e1 75%),
+      linear-gradient(45deg, #e8e6e1 25%, transparent 25%, transparent 75%, #e8e6e1 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+  }
+
+  #drop.has-image .prompt { display: none; }
+
+  #preview {
+    display: none;
+    max-width: 100%;
+    max-height: 340px;
+    image-rendering: auto;
+  }
+
+  #drop.has-image #preview { display: block; }
+
+  .prompt strong { font-size: 18px; }
+  .prompt span { color: var(--muted); font-size: 14px; }
+
+  #file { display: none; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    margin: 14px 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .controls input[type="range"] { width: 120px; }
+
+  .controls output {
+    min-width: 2ch;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input, textarea { font-size: 16px; }
+
+  button {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    min-height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  button:hover { border-color: #aaa69c; }
+
+  .stripe {
+    display: flex;
+    height: 28px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+
+  .stripe div { min-width: 2px; }
+
+  #picked {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 14px;
+  }
+
+  #picked.show { display: flex; }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 22px 56px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+
+  .rank {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip {
+    width: 56px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .vals {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .vals code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+  }
+
+  .vals .hex { font-weight: 600; font-size: 17px; }
+
+  .vals .rgb { color: var(--muted); font-size: 13px; }
+
+  .bar {
+    height: 4px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: 0.25;
+  }
+
+  .acts {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pct {
+    min-width: 52px;
+    text-align: right;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 12px;
+  }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .pct-inline { display: none; }
+
+  @media (max-width: 520px) {
+    li { grid-template-columns: 44px 1fr auto; gap: 10px; padding: 8px; }
+    .rank, .acts .pct { display: none; }
+    .pct-inline { display: inline; }
+    .chip { width: 44px; height: 44px; }
+    .vals .rgb { font-size: 12px; }
+    .acts button { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logo Colors</h1>
+  <p class="sub">Drop, pick, or paste an image to get its most prominent colors. Tap the image to sample a single pixel.</p>
+
+  <div id="drop" tabindex="0">
+    <div class="prompt">
+      <strong>Drop an image here</strong><br>
+      <span>or click to choose a file &middot; or paste (&#8984;V / Ctrl+V)</span>
+    </div>
+    <img id="preview" alt="Uploaded image">
+  </div>
+  <input type="file" id="file" accept="image/*">
+
+  <div class="controls">
+    <label>Colors <input type="range" id="count" min="3" max="24" value="10"> <output id="countOut">10</output></label>
+    <label title="How different two shades must be to count as separate colors. Raise it to fold anti-aliasing and gradients together.">Merge similar <input type="range" id="tol" min="0" max="80" value="20"> <output id="tolOut">20</output></label>
+    <label><input type="checkbox" id="skipBg"> Ignore background</label>
+    <button id="copyAll" type="button">Copy all hex</button>
+    <button id="newImg" type="button">New image</button>
+  </div>
+
+  <div id="picked"></div>
+  <div class="stripe" id="stripe" hidden></div>
+  <ol id="list"></ol>
+</main>
+<div id="toast"></div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const drop = $("drop");
+const preview = $("preview");
+const fileInput = $("file");
+const list = $("list");
+const stripe = $("stripe");
+const picked = $("picked");
+
+// Max pixels to analyze. Sampled with nearest-neighbor so no blended colors
+// get invented by the downscale.
+const MAX_PIXELS = 600 * 600;
+
+let pixels = null;   // Map: packed rgb -> count
+let total = 0;       // opaque pixel count
+let fullCanvas = null;
+let edgeColor = null; // most common color around the border (for "ignore background")
+let results = [];
+
+const hex = (r, g, b) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+const unpack = (k) => [(k >> 16) & 255, (k >> 8) & 255, k & 255];
+
+// "Redmean" distance: cheap, decent approximation of perceived difference.
+function dist(a, b) {
+  const rm = (a[0] + b[0]) / 2;
+  const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+  return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db) / 3;
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 1300);
+}
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  toast("Copied " + (text.length > 30 ? "colors" : text));
+}
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith("image/")) {
+    toast("That's not an image");
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    analyze(img);
+    preview.src = url;
+    drop.classList.add("has-image");
+  };
+  img.onerror = () => toast("Couldn't read that image");
+  img.src = url;
+}
+
+function analyze(img) {
+  const w0 = img.naturalWidth || img.width || 300;
+  const h0 = img.naturalHeight || img.height || 300;
+
+  // Full-res copy for the eyedropper.
+  fullCanvas = document.createElement("canvas");
+  fullCanvas.width = w0;
+  fullCanvas.height = h0;
+  fullCanvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, w0, h0);
+  const src = fullCanvas.getContext("2d").getImageData(0, 0, w0, h0).data;
+
+  const step = Math.max(1, Math.sqrt((w0 * h0) / MAX_PIXELS));
+  pixels = new Map();
+  total = 0;
+  const edges = new Map();
+  for (let fy = 0; fy < h0; fy += step) {
+    const y = Math.floor(fy);
+    for (let fx = 0; fx < w0; fx += step) {
+      const x = Math.floor(fx);
+      const i = (y * w0 + x) * 4;
+      if (src[i + 3] < 128) continue; // skip transparent
+      const k = (src[i] << 16) | (src[i + 1] << 8) | src[i + 2];
+      pixels.set(k, (pixels.get(k) || 0) + 1);
+      total++;
+      if (x < step || y < step || x >= w0 - step || y >= h0 - step) {
+        edges.set(k, (edges.get(k) || 0) + 1);
+      }
+    }
+  }
+  edgeColor = null;
+  let best = 0;
+  for (const [k, c] of edges) if (c > best) { best = c; edgeColor = unpack(k); }
+
+  cluster();
+}
+
+// Greedy grouping: walk exact colors from most to least common. Each one joins
+// the first existing group within tolerance, or starts a new group. A group is
+// reported as its seed, the most common *exact* pixel, so hex values are real
+// colors from the file, not averages.
+function cluster() {
+  if (!pixels) return;
+  const tol = +$("tol").value;
+  const skipBg = $("skipBg").checked;
+  const entries = [...pixels.entries()].sort((a, b) => b[1] - a[1]);
+  const groups = [];
+  const MAX_GROUPS = 400;
+  let counted = 0;
+
+  for (const [k, c] of entries) {
+    const rgb = unpack(k);
+    if (skipBg && edgeColor && dist(rgb, edgeColor) <= Math.max(tol, 6)) continue;
+    counted += c;
+    let home = null;
+    if (tol > 0) {
+      let bestD = Infinity;
+      for (const g of groups) {
+        const d = dist(rgb, g.rgb);
+        if (d <= tol && d < bestD) { bestD = d; home = g; }
+      }
+    }
+    if (home) home.count += c;
+    else if (groups.length < MAX_GROUPS) groups.push({ rgb, count: c });
+  }
+
+  groups.sort((a, b) => b.count - a.count);
+  results = groups.map((g) => ({ ...g, pct: counted ? (g.count / counted) * 100 : 0 }));
+  render();
+}
+
+function render() {
+  const n = +$("count").value;
+  const top = results.slice(0, n);
+  list.innerHTML = "";
+  stripe.innerHTML = "";
+  stripe.hidden = !top.length;
+
+  if (!pixels) return;
+  if (!top.length) {
+    list.innerHTML = `<li class="empty" style="display:block">No opaque pixels found.</li>`;
+    return;
+  }
+
+  const maxPct = top[0].pct;
+  top.forEach((c, i) => {
+    const [r, g, b] = c.rgb;
+    const h = hex(r, g, b);
+    const rgbStr = `rgb(${r}, ${g}, ${b})`;
+    const pctStr = c.pct < 0.1 ? "<0.1" : c.pct.toFixed(1);
+
+    const seg = document.createElement("div");
+    seg.style.background = h;
+    seg.style.flex = String(c.pct);
+    seg.title = `${h} · ${c.pct.toFixed(1)}%`;
+    stripe.appendChild(seg);
+
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="rank">${i + 1}</div>
+      <div class="chip" style="background:${h}"></div>
+      <div class="vals">
+        <code class="hex">${h}</code>
+        <code class="rgb">${rgbStr}<span class="pct-inline"> · ${pctStr}%</span></code>
+        <div class="bar" style="width:${Math.max(2, (c.pct / maxPct) * 100)}%"></div>
+      </div>
+      <div class="acts">
+        <span class="pct">${pctStr}%</span>
+        <button type="button" data-copy="${h}">Hex</button>
+        <button type="button" data-copy="${rgbStr}">RGB</button>
+      </div>`;
+    list.appendChild(li);
+  });
+}
+
+list.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy]");
+  if (btn) { copy(btn.dataset.copy); return; }
+  const chip = e.target.closest(".chip, .hex");
+  if (chip) copy(chip.closest("li").querySelector(".hex").textContent);
+});
+
+$("copyAll").addEventListener("click", () => {
+  const n = +$("count").value;
+  const lines = results.slice(0, n).map((c) => hex(...c.rgb));
+  if (lines.length) copy(lines.join("\n"));
+});
+
+$("newImg").addEventListener("click", () => fileInput.click());
+
+// Eyedropper on the preview.
+preview.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (!fullCanvas) return;
+  const rect = preview.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - rect.left) / rect.width) * fullCanvas.width);
+  const y = Math.floor(((e.clientY - rect.top) / rect.height) * fullCanvas.height);
+  const d = fullCanvas.getContext("2d").getImageData(
+    Math.min(x, fullCanvas.width - 1), Math.min(y, fullCanvas.height - 1), 1, 1).data;
+  if (d[3] === 0) { toast("Transparent pixel"); return; }
+  const h = hex(d[0], d[1], d[2]);
+  const rgbStr = `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
+  picked.classList.add("show");
+  picked.innerHTML = `
+    <div class="chip" style="background:${h}"></div>
+    <div class="vals" style="flex:1"><code class="hex">${h}</code><code class="rgb">${rgbStr}</code></div>
+    <button type="button" data-copy="${h}">Hex</button>
+    <button type="button" data-copy="${rgbStr}">RGB</button>`;
+  copy(h);
+});
+
+picked.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy]");
+  if (btn) copy(btn.dataset.copy);
+});
+
+drop.addEventListener("click", () => { if (!pixels) fileInput.click(); });
+drop.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+});
+fileInput.addEventListener("change", () => { loadFile(fileInput.files[0]); fileInput.value = ""; });
+
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => {
+  e.preventDefault();
+  drop.classList.add("over");
+}));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+}));
+drop.addEventListener("drop", (e) => loadFile(e.dataTransfer.files[0]));
+// Let a drop anywhere on the page work, not just the box.
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+window.addEventListener("paste", (e) => {
+  const item = [...(e.clipboardData?.items || [])].find((it) => it.type.startsWith("image/"));
+  if (item) loadFile(item.getAsFile());
+});
+
+$("count").addEventListener("input", (e) => { $("countOut").textContent = e.target.value; render(); });
+$("tol").addEventListener("input", (e) => { $("tolOut").textContent = e.target.value; cluster(); });
+$("skipBg").addEventListener("change", cluster);
+</script>
+</body>
+</html>
